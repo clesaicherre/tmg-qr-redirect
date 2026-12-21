@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Opening…</title>
+  <script>
+    // qr.themorangroup.com/<code>  →  TMG QR web app ?qr=<code>
+    // Served for every path: GitHub Pages returns 404.html (a copy of this file) for anything unknown.
+    (function () {
+      var APP = 'https://script.google.com/macros/s/AKfycbwCELV1G-qzJhdYHl6O0HjxhGLXEXcWRYG4hJMZRr_eqcDBizwH7srsaAiMjIEg8piZ/exec';
+      var code = location.pathname.replace(/^\/+|\/+$/g, '').split('/')[0].toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      var target = code ? APP + '?qr=' + encodeURIComponent(code) : APP;
+      location.replace(target);
+      window.__target = target;
+    })();
+  </script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0;
+           display: flex; align-items: center; justify-content: center; min-height: 100vh; color: #6b7280; }
+    a { color: #111827; }
+  </style>
+</head>
+<body>
+  <p>Opening… <a id="go" href="https://script.google.com/macros/s/AKfycbwCELV1G-qzJhdYHl6O0HjxhGLXEXcWRYG4hJMZRr_eqcDBizwH7srsaAiMjIEg8piZ/exec">Tap here if nothing happens</a></p>
+  <script>document.getElementById('go').href = window.__target;</script>
+</body>
+</html>
