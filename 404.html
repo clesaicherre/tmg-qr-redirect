@@ -5,25 +5,49 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Opening…</title>
-  <script>
-    // qr.themorangroup.com/<code>  →  TMG QR web app ?qr=<code>
-    // Served for every path: GitHub Pages returns 404.html (a copy of this file) for anything unknown.
-    (function () {
-      var APP = 'https://script.google.com/macros/s/AKfycbwCELV1G-qzJhdYHl6O0HjxhGLXEXcWRYG4hJMZRr_eqcDBizwH7srsaAiMjIEg8piZ/exec';
-      var code = location.pathname.replace(/^\/+|\/+$/g, '').split('/')[0].toLowerCase().replace(/[^a-z0-9_-]/g, '');
-      var target = code ? APP + '?qr=' + encodeURIComponent(code) : APP;
-      location.replace(target);
-      window.__target = target;
-    })();
-  </script>
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://script.googleusercontent.com">
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0;
            display: flex; align-items: center; justify-content: center; min-height: 100vh; color: #6b7280; }
     a { color: #111827; }
+    #go { visibility: hidden; display: block; margin-top: 12px; }
   </style>
 </head>
 <body>
-  <p>Opening… <a id="go" href="https://script.google.com/macros/s/AKfycbwCELV1G-qzJhdYHl6O0HjxhGLXEXcWRYG4hJMZRr_eqcDBizwH7srsaAiMjIEg8piZ/exec">Tap here if nothing happens</a></p>
-  <script>document.getElementById('go').href = window.__target;</script>
+  <div style="text-align:center">
+    <p>Opening…</p>
+    <a id="go" href="https://script.google.com/macros/s/AKfycbwCELV1G-qzJhdYHl6O0HjxhGLXEXcWRYG4hJMZRr_eqcDBizwH7srsaAiMjIEg8piZ/exec">Tap here if nothing happens</a>
+  </div>
+  <script>
+    // qr.themorangroup.com/<code>
+    //  1. Ask the TMG QR web app where <code> goes (it logs the scan and device details).
+    //  2. Send the phone there from this page. This page is not in a frame, so iPhones allow it.
+    // If step 1 fails or the code is a landing page, open the web app page for the code instead.
+    // GitHub Pages serves 404.html (a copy of this file) for every path, so /<code> lands here.
+    (function () {
+      var APP = 'https://script.google.com/macros/s/AKfycbwCELV1G-qzJhdYHl6O0HjxhGLXEXcWRYG4hJMZRr_eqcDBizwH7srsaAiMjIEg8piZ/exec';
+      var code = location.pathname.replace(/^\/+|\/+$/g, '').split('/')[0].toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      var pageUrl = code ? APP + '?qr=' + encodeURIComponent(code) : APP;
+      var done = false;
+      function go(url) { if (done) return; done = true; location.replace(url); }
+      document.getElementById('go').href = pageUrl;
+      setTimeout(function () { document.getElementById('go').style.visibility = 'visible'; }, 4000);
+      if (!code || !window.fetch) return go(pageUrl);
+
+      var tz = '';
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      var q = '?format=json&qr=' + encodeURIComponent(code) +
+        '&ua=' + encodeURIComponent(navigator.userAgent.slice(0, 400)) +
+        '&lang=' + encodeURIComponent(navigator.language || '') +
+        '&tz=' + encodeURIComponent(tz) +
+        '&screen=' + encodeURIComponent(screen.width + 'x' + screen.height);
+      setTimeout(function () { go(pageUrl); }, 10000);
+      fetch(APP + q, { redirect: 'follow', credentials: 'omit' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { go(d && /^https?:\/\//i.test(d.url || '') ? d.url : pageUrl); })
+        .catch(function () { go(pageUrl); });
+    })();
+  </script>
 </body>
 </html>

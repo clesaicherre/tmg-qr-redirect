@@ -1,6 +1,9 @@
 # tmg-qr-redirect
 
-Sends `https://qr.themorangroup.com/<code>` to the TMG QR Codes web app as `…/exec?qr=<code>`.
+Sends `https://qr.themorangroup.com/<code>` to its destination. The page asks the TMG QR Codes web app
+(`…/exec?qr=<code>&format=json`) where the code goes, which also logs the scan, then sends the phone there itself.
+It has to work this way because Apps Script pages run in a frame, and iPhones won't let a frame send the phone
+to another site without a tap. Landing-page codes, and any scan where that request fails, open `…/exec?qr=<code>`.
 GoDaddy's forwarding can't do this, because it drops everything after the domain.
 
 - `index.html` and `404.html` are the same page. GitHub Pages serves `404.html` for every path that
